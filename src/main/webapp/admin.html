@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administrador – portalWEB</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Administración de Empleados</h2>
+        <a href="logout">Cerrar sesión</a>
+        <hr>
+
+        <h3>Agregar empleado</h3>
+        <form action="admin" method="post">
+            <input type="hidden" name="action" value="create">
+            <input type="text" name="matricula" placeholder="Matrícula" required>
+            <input type="text" name="nombre" placeholder="Nombre completo" required>
+            <input type="password" name="password" placeholder="Contraseña" required>
+            <input type="text" name="horario" placeholder="Horario (ej. Lun-Vie 9-18)" required>
+            <input type="text" name="sede" placeholder="Sede" required>
+            <button type="submit">Agregar</button>
+        </form>
+
+        <hr>
+        <h3>Lista de empleados</h3>
+        <table id="employeeTable" border="1">
+            <thead>
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Nombre</th>
+                    <th>Horario</th>
+                    <th>Sede</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="editForm" style="display:none; margin-top:20px;">
+            <h4>Editar empleado</h4>
+            <form id="updateForm" action="admin" method="post">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="editId">
+                <input type="text" name="nombre" id="editNombre" placeholder="Nombre" required>
+                <input type="text" name="horario" id="editHorario" placeholder="Horario" required>
+                <input type="text" name="sede" id="editSede" placeholder="Sede" required>
+                <button type="submit">Guardar cambios</button>
+                <button type="button" onclick="document.getElementById('editForm').style.display='none'">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function loadEmployees() {
+            const res = await fetch('admin');
+            const data = await res.json();
+            const tbody = document.querySelector('#employeeTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(emp => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = emp.matricula;
+                row.insertCell().textContent = emp.nombre;
+                row.insertCell().textContent = emp.horario;
+                row.insertCell().textContent = emp.sede;
+                const actions = row.insertCell();
+                actions.innerHTML = `
+                    <button onclick="editEmployee(${emp.id}, '${emp.nombre}', '${emp.horario}', '${emp.sede}')">Editar</button>
+                    <form action="admin" method="post" style="display:inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="${emp.id}">
+                        <button type="submit" onclick="return confirm('¿Eliminar este empleado?')">Eliminar</button>
+                    </form>
+                `;
+            });
+        }
+
+        function editEmployee(id, nombre, horario, sede) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editNombre').value = nombre;
+            document.getElementById('editHorario').value = horario;
+            document.getElementById('editSede').value = sede;
+            document.getElementById('editForm').style.display = 'block';
+        }
+
+        window.onload = loadEmployees;
+    </script>
+</body>
+</html>

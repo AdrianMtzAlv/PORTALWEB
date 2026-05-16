@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Información portalWEB</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Información del Empleado</h2>
+        <a href="logout">Cerrar sesión</a>
+        <hr>
+        <div id="info">
+            <p><strong>Matrícula:</strong> <span id="matricula"></span></p>
+            <p><strong>Nombre:</strong> <span id="nombre"></span></p>
+            <p><strong>Horario:</strong> <span id="horario"></span></p>
+            <p><strong>Sede de trabajo:</strong> <span id="sede"></span></p>
+        </div>
+    </div>
+
+    <script>
+        async function loadInfo() {
+            try {
+                const res = await fetch('employee-data');
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('matricula').textContent = data.matricula;
+                    document.getElementById('nombre').textContent = data.nombre;
+                    document.getElementById('horario').textContent = data.horario;
+                    document.getElementById('sede').textContent = data.sede;
+                } else {
+                    window.location = 'login.html';
+                }
+            } catch (e) {
+                window.location = 'login.html';
+            }
+        }
+        window.onload = loadInfo;
+    </script>
+</body>
+</html>
